@@ -1,8 +1,8 @@
 # Patterns for Android (native)
 
-The native Kotlin + Jetpack Compose (Material 3) rewrite of the Android app. It is
-being built on the `android/native` branch next to the Flutter app and will replace
-`android/` once it has shipped and proven stable. The plan is in
+The native Kotlin + Jetpack Compose (Material 3) rewrite of the Android app. It lives
+next to the Flutter app and will replace `android/` once it has shipped and proven
+stable. The plan is in
 [`../android-migration.md`](../android-migration.md).
 
 The app installs as an update over the Flutter app (same application ID
