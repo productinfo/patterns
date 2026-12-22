@@ -236,12 +236,23 @@ struct LocalTelemetryTests {
         #expect(LocalTelemetry.slug(input) == expected)
     }
 
+    /// The worker's allowlist. The backends live in the private
+    /// `gentleloop-labs/patterns-ops` repo, so this is only found when that repo
+    /// is checked out next to this one (or `PATTERNS_OPS_DIR` points at it).
+    static let workerEventsURL: URL? = {
+        let opsDir = ProcessInfo.processInfo.environment["PATTERNS_OPS_DIR"].map { URL(fileURLWithPath: $0) }
+            ?? Fixtures.appleDir.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("patterns-ops")
+        let url = opsDir.appendingPathComponent("backend/analytics/src/events.ts")
+        return FileManager.default.fileExists(atPath: url.path) ? url : nil
+    }()
+
     /// The worker rejects names it doesn't know; every name the app can send
-    /// must be in its list (`backend/analytics/src/events.ts`), or the event
-    /// would be dropped server-side without anyone noticing.
-    @Test("every event and context is one the worker accepts")
+    /// must be in its list (`backend/analytics/src/events.ts` in patterns-ops),
+    /// or the event would be dropped server-side without anyone noticing.
+    @Test("every event and context is one the worker accepts",
+          .enabled(if: LocalTelemetryTests.workerEventsURL != nil, "needs patterns-ops checked out next to this repo"))
     func workerAcceptsEverything() throws {
-        let url = Fixtures.appleDir.deletingLastPathComponent().appendingPathComponent("backend/analytics/src/events.ts")
+        let url = try #require(Self.workerEventsURL)
         let source = try String(contentsOf: url, encoding: .utf8)
         let quoted = Set(source.matches(of: /"([a-z0-9_]+)"/).map { String($0.output.1) })
         for event in UsageAnalyticsEvent.allCases { #expect(quoted.contains(event.rawValue), "worker lacks \(event.rawValue)") }
